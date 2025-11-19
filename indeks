@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interaktif Pecahan SMP Kelas 9</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Menggunakan font Inter */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f9;
+        }
+        /* Custom styling for fraction visualization containers */
+        .fraction-visualizer {
+            display: grid;
+            gap: 4px;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            padding: 8px;
+            border-radius: 8px;
+            min-height: 150px;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto bg-white shadow-xl rounded-xl p-6 md:p-10">
+        <h1 class="text-3xl font-extrabold text-blue-800 mb-2">Pecahan Interaktif Kelas 9</h1>
+        <p class="text-gray-600 mb-6">Alat bantu visual dan langkah-langkah algoritma untuk operasi pecahan dasar.</p>
+
+        <!-- Tab Navigation -->
+        <div class="flex border-b border-gray-200 mb-6">
+            <button id="tab-aritmatika" onclick="showTab('aritmatika')" class="py-2 px-4 text-sm font-medium focus:outline-none transition-colors duration-200 border-b-2 border-blue-600 text-blue-600">
+                Visualisasi & Aritmatika
+            </button>
+            <button id="tab-penalaran" onclick="showTab('penalaran')" class="py-2 px-4 text-sm font-medium focus:outline-none transition-colors duration-200 border-b-2 border-transparent text-gray-500 hover:text-gray-700">
+                Langkah-Langkah Penalaran
+            </button>
+        </div>
+
+        <!-- Content Section 1: Visualisasi & Aritmatika -->
+        <div id="content-aritmatika" class="tab-content">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6 p-4 border rounded-lg bg-blue-50">
+                <!-- Fraction 1 Inputs -->
+                <div class="flex flex-col space-y-2">
+                    <label class="text-sm font-semibold text-gray-700">Pecahan 1 (A/B)</label>
+                    <input type="number" id="num1" value="1" min="1" class="p-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="Pembilang A">
+                    <input type="number" id="den1" value="2" min="1" class="p-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="Penyebut B">
+                </div>
+                
+                <!-- Operation Selector -->
+                <div class="flex flex-col space-y-2 justify-center">
+                    <label class="text-sm font-semibold text-gray-700">Operasi</label>
+                    <select id="operation" class="p-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white">
+                        <option value="add">Tambah (+)</option>
+                        <option value="subtract">Kurang (-)</option>
+                        <option value="multiply">Kali (×)</option>
+                        <option value="divide">Bagi (÷)</option>
+                    </select>
+                </div>
+
+                <!-- Fraction 2 Inputs -->
+                <div class="flex flex-col space-y-2">
+                    <label class="text-sm font-semibold text-gray-700">Pecahan 2 (C/D)</label>
+                    <input type="number" id="num2" value="1" min="1" class="p-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="Pembilang C">
+                    <input type="number" id="den2" value="4" min="1" class="p-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="Penyebut D">
+                </div>
+            </div>
+
+            <div class="flex justify-center">
+                <button onclick="calculateAndVisualize()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg shadow-md transition-all duration-200 active:scale-95">
+                    Hitung & Visualisasikan
+                </button>
+            </div>
+
+            <!-- Visualization and Result Display -->
+            <div id="result-display" class="mt-8">
+                <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">Hasil & Visualisasi</h2>
+
+                <div id="calculation-result" class="text-3xl font-extrabold text-center text-green-700 p-4 bg-green-50 rounded-lg border-2 border-green-200 mb-6">
+                    <!-- Result will appear here -->
+                </div>
+
+                <div id="common-den-info" class="text-center text-lg font-medium text-purple-700 p-2 bg-purple-50 rounded-lg hidden mb-6">
+                    <!-- Common Denominator info here -->
+                </div>
+
+                <div id="visualization-area" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Visualization blocks will be inserted here -->
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Content Section 2: Langkah-Langkah Penalaran -->
+        <div id="content-penalaran" class="tab-content hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Langkah-Langkah Algoritma</h2>
+            <div id="reasoning-steps" class="p-6 bg-gray-50 rounded-lg border border-gray-200 min-h-[200px]">
+                <p class="text-gray-500">Pilih operasi pada tab 'Visualisasi & Aritmatika' dan klik 'Hitung & Visualisasikan' untuk melihat langkah-langkah di sini.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables for Firebase setup (though not used for persistence, required for environment)
+        // const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        // const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        // const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        /**
+         * Hides all tab contents and shows the selected one.
+         * Updates the tab button styles.
+         * @param {string} tabId - The ID of the tab content to show ('aritmatika' or 'penalaran').
+         */
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            document.getElementById(`content-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('button[id^="tab-"]').forEach(button => {
+                button.classList.remove('border-blue-600', 'text-blue-600');
+                button.classList.add('border-transparent', 'text-gray-500', 'hover:text-gray-700');
+            });
+            document.getElementById(`tab-${tabId}`).classList.remove('border-transparent', 'text-gray-500', 'hover:text-gray-700');
+            document.getElementById(`tab-${tabId}`).classList.add('border-blue-600', 'text-blue-600');
+        }
+
+        // Initialize to show the first tab
+        document.addEventListener('DOMContentLoaded', () => {
+            showTab('aritmatika');
+        });
+
+        /**
+         * Generates the step-by-step instructions for an operation.
+         * @param {number} n1 - Numerator 1.
+         * @param {number} d1 - Denominator 1.
+         * @param {number} n2 - Numerator 2.
+         * @param {number} d2 - Denominator 2.
+         * @param {string} operation - The operation ('add', 'subtract', 'multiply', 'divide').
+         * @returns {string} HTML string containing the formatted steps.
+         */
+        function generateSteps(n1, d1, n2, d2, operation) {
+            // Function to find the Greatest Common Divisor (GCD) using Euclidean algorithm
+            const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+            // Function to find the Least Common Multiple (LCM)
+            const lcm = (a, b) => (a * b) / gcd(a, b);
+
+            const steps = [];
+            let resultN, resultD, opSymbol;
+            let resultFraction = '';
+
+            // Step 1: Define the initial problem
+            switch (operation) {
+                case 'add': opSymbol = '+'; break;
+                case 'subtract': opSymbol = '-'; break;
+                case 'multiply': opSymbol = '×'; break;
+                case 'divide': opSymbol = '÷'; break;
+            }
+            steps.push(`
+                <li class="mb-4">
+                    <h4 class="text-lg font-semibold text-blue-700">1. Tuliskan Operasi Awal</h4>
+                    <p class="text-gray-700">Masalah yang akan dipecahkan adalah: $$ \\frac{${n1}}{${d1}} ${opSymbol} \\frac{${n2}}{${d2}} $$</p>
+                </li>
+            `);
+
+            if (operation === 'add' || operation === 'subtract') {
+                // ADDITION/SUBTRACTION LOGIC
+                // Step 2: Find the Least Common Denominator (LCD/KPK)
+                const lcd = lcm(d1, d2);
+                const newN1 = n1 * (lcd / d1);
+                const newN2 = n2 * (lcd / d2);
+
+                steps.push(`
+                    <li class="mb-4">
+                        <h4 class="text-lg font-semibold text-blue-700">2. Cari Penyebut Sama (KPK)</h4>
+                        <p class="text-gray-700">Untuk menambah atau mengurangi pecahan, kita harus menemukan kelipatan persekutuan terkecil (KPK) dari kedua penyebut (${d1} dan ${d2}).</p>
+                        <p class="text-gray-700">KPK(${d1}, ${d2}) = $$ ${lcd} $$. Ini adalah penyebut umum baru kita.</p>
+                        <div class="mt-2 p-3 bg-white rounded-md border">
+                            <p>Pembilang Baru Pecahan 1: $${n1} \\times \\frac{${lcd}}{${d1}} = ${newN1}$$</p>
+                            <p>Pembilang Baru Pecahan 2: $${n2} \\times \\frac{${lcd}}{${d2}} = ${newN2}$$</p>
+                        </div>
+                    </li>
+                `);
+
+                // Step 3: Perform the operation on the numerators
+                const resultN_op = operation === 'add' ? newN1 + newN2 : newN1 - newN2;
+                resultN = resultN_op;
+                resultD = lcd;
+
+                steps.push(`
+                    <li class="mb-4">
+                        <h4 class="text-lg font-semibold text-blue-700">3. Lakukan Operasi pada Pembilang</h4>
+                        <p class="text-gray-700">Sekarang, lakukan operasi pada pembilang baru:</p>
+                        <p class="text-gray-700">$$ ${newN1} ${opSymbol} ${newN2} = ${resultN_op} $$</p>
+                        <p class="text-gray-700">Hasilnya adalah: $$ \\frac{${resultN_op}}{${lcd}} $$</p>
+                    </li>
+                `);
+                
+            } else if (operation === 'multiply') {
+                // MULTIPLICATION LOGIC
+                // Step 2: Multiply numerators and denominators
+                resultN = n1 * n2;
+                resultD = d1 * d2;
+
+                steps.push(`
+                    <li class="mb-4">
+                        <h4 class="text-lg font-semibold text-blue-700">2. Kalikan Pembilang dengan Pembilang dan Penyebut dengan Penyebut</h4>
+                        <p class="text-gray-700">$$ \\frac{${n1}}{${d1}} \\times \\frac{${n2}}{${d2}} = \\frac{${n1} \\times ${n2}}{${d1} \\times ${d2}} = \\frac{${resultN}}{${resultD}} $$</p>
+                    </li>
+                `);
+
+            } else if (operation === 'divide') {
+                // DIVISION LOGIC
+                // Step 2: Use the 'Keep, Change, Flip' method
+                resultN = n1 * d2;
+                resultD = d1 * n2;
+
+                steps.push(`
+                    <li class="mb-4">
+                        <h4 class="text-lg font-semibold text-blue-700">2. Ubah Pembagian menjadi Perkalian (Keep, Change, Flip)</h4>
+                        <p class="text-gray-700">Pertahankan pecahan pertama, ubah operasi menjadi perkalian, dan balikkan (reciprocal) pecahan kedua:</p>
+                        <p class="text-gray-700">$$ \\frac{${n1}}{${d1}} \\div \\frac{${n2}}{${d2}} = \\frac{${n1}}{${d1}} \\times \\frac{${d2}}{${n2}} $$</p>
+                        <p class="text-gray-700">Sekarang kalikan pembilang dan penyebut:</p>
+                        <p class="text-gray-700">$$ \\frac{${n1} \\times ${d2}}{${d1} \\times ${n2}} = \\frac{${resultN}}{${resultD}} $$</p>
+                    </li>
+                `);
+            }
+
+            // Step 4/3: Simplify the result (applies to all operations)
+            const commonDivisor = gcd(Math.abs(resultN), resultD);
+            const simplifiedN = resultN / commonDivisor;
+            const simplifiedD = resultD / commonDivisor;
+            resultFraction = `\\frac{${resultN}}{${resultD}}`;
+
+            if (commonDivisor > 1) {
+                steps.push(`
+                    <li class="mb-4">
+                        <h4 class="text-lg font-semibold text-blue-700">${steps.length + 1}. Sederhanakan Hasil (jika memungkinkan)</h4>
+                        <p class="text-gray-700">Untuk menyederhanakan $$ ${resultFraction} $$, bagi pembilang dan penyebut dengan faktor persekutuan terbesar (FPB) mereka, yaitu $$ ${commonDivisor} $$.</p>
+                        <p class="text-gray-700">$$ \\frac{${resultN} \\div ${commonDivisor}}{${resultD} \\div ${commonDivisor}} = \\frac{${simplifiedN}}{${simplifiedD}} $$</p>
+                    </li>
+                `);
+                resultFraction = `\\frac{${simplifiedN}}{${simplifiedD}}`;
+            } else {
+                steps.push(`
+                    <li class="mb-4">
+                        <h4 class="text-lg font-semibold text-blue-700">${steps.length + 1}. Hasil Sudah Sederhana</h4>
+                        <p class="text-gray-700">Hasilnya adalah $$ ${resultFraction} $$. Pecahan ini sudah dalam bentuk paling sederhana.</p>
+                    </li>
+                `);
+            }
+            
+            // Final Step: Mixed number (if result is improper)
+            if (simplifiedN >= simplifiedD && simplifiedD !== 0) {
+                const whole = Math.floor(simplifiedN / simplifiedD);
+                const remainder = simplifiedN % simplifiedD;
+                if (remainder !== 0) {
+                    steps.push(`
+                        <li class="mb-4">
+                            <h4 class="text-lg font-semibold text-blue-700">${steps.length + 1}. Konversi ke Bilangan Campuran</h4>
+                            <p class="text-gray-700">Karena pembilang lebih besar dari penyebut, kita dapat mengubahnya menjadi bilangan campuran:</p>
+                            <p class="text-gray-700">$$ ${resultFraction} = ${whole} \\frac{${remainder}}{${simplifiedD}} $$</p>
+                        </li>
+                    `);
+                    resultFraction = `${whole} \\frac{${remainder}}{${simplifiedD}}`;
+                } else {
+                     steps.push(`
+                        <li class="mb-4">
+                            <h4 class="text-lg font-semibold text-blue-700">${steps.length + 1}. Hasil Bilangan Bulat</h4>
+                            <p class="text-gray-700">Hasilnya adalah bilangan bulat: $$ ${simplifiedN / simplifiedD} $$</p>
+                        </li>
+                    `);
+                    resultFraction = `${simplifiedN / simplifiedD}`;
+                }
+            }
+
+
+            return `
+                <div class="mb-4">
+                    <p class="text-xl font-bold text-green-700">Hasil Akhir: $$ ${resultFraction} $$</p>
+                </div>
+                <ol class="list-decimal list-inside space-y-4">
+                    ${steps.join('')}
+                </ol>
+            `;
+        }
+
+        /**
+         * Generates an SVG or DIV grid visualization for a fraction.
+         * @param {number} n - Numerator.
+         * @param {number} d - Denominator.
+         * @param {string} title - Title for the visualization block.
+         * @param {string} color - Tailwind color class for shading.
+         * @returns {string} HTML string for the visualization.
+         */
+        function createFractionVisual(n, d, title, color = 'bg-blue-400') {
+            if (d <= 0 || n < 0) return '';
+            
+            // Handle improper fractions by showing multiple wholes
+            const numWholes = Math.ceil(n / d);
+            let blocksHtml = '';
+            let remainingN = n;
+            let totalBlocks = 0;
+
+            for (let w = 0; w < numWholes; w++) {
+                const fractionDivs = [];
+                const blocksToFill = Math.min(remainingN, d);
+                
+                for (let i = 0; i < d; i++) {
+                    const blockColor = i < blocksToFill ? color : 'bg-gray-200';
+                    fractionDivs.push(`<div class="aspect-square border border-gray-400 ${blockColor}"></div>`);
+                    totalBlocks++;
+                }
+
+                blocksHtml += `
+                    <div class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-0.5 p-1 border-2 border-gray-400 rounded-md">
+                        ${fractionDivs.join('')}
+                    </div>
+                `;
+                remainingN -= blocksToFill;
+            }
+
+            return `
+                <div class="p-4 border rounded-lg shadow-sm bg-white">
+                    <h3 class="text-lg font-semibold mb-2 text-center">${title}: $$ \\frac{${n}}{${d}} $$</h3>
+                    <div class="flex flex-wrap justify-center items-center gap-4">
+                        ${blocksHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Calculates the result and triggers the visualization and steps generation.
+         */
+        function calculateAndVisualize() {
+            try {
+                const n1 = parseInt(document.getElementById('num1').value);
+                const d1 = parseInt(document.getElementById('den1').value);
+                const n2 = parseInt(document.getElementById('num2').value);
+                const d2 = parseInt(document.getElementById('den2').value);
+                const operation = document.getElementById('operation').value;
+
+                if (isNaN(n1) || isNaN(d1) || isNaN(n2) || isNaN(d2) || d1 === 0 || d2 === 0) {
+                    document.getElementById('calculation-result').innerHTML = `<span class="text-red-600">Kesalahan: Pastikan semua input adalah angka dan penyebut tidak nol.</span>`;
+                    document.getElementById('visualization-area').innerHTML = '';
+                    document.getElementById('reasoning-steps').innerHTML = `<p class="text-red-500">Kesalahan input. Silakan periksa nilai-nilai pecahan.</p>`;
+                    document.getElementById('common-den-info').classList.add('hidden');
+                    return;
+                }
+
+                // --- 1. CORE CALCULATION ---
+                let resultN, resultD;
+                let commonDenominator = 0;
+                let newN1 = n1, newN2 = n2, newD1 = d1, newD2 = d2;
+
+                // Find GCD and LCM (needed for addition/subtraction)
+                const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+                const lcm = (a, b) => (a * b) / gcd(a, b);
+
+                if (operation === 'add' || operation === 'subtract') {
+                    commonDenominator = lcm(d1, d2);
+                    newN1 = n1 * (commonDenominator / d1);
+                    newN2 = n2 * (commonDenominator / d2);
+                    newD1 = commonDenominator;
+                    newD2 = commonDenominator;
+                    
+                    resultN = operation === 'add' ? newN1 + newN2 : newN1 - newN2;
+                    resultD = commonDenominator;
+
+                    document.getElementById('common-den-info').innerHTML = `
+                        Penyebut Umum (KPK) dari ${d1} dan ${d2} adalah <span class="font-extrabold text-2xl">${commonDenominator}</span>.
+                    `;
+                    document.getElementById('common-den-info').classList.remove('hidden');
+
+                } else if (operation === 'multiply') {
+                    resultN = n1 * n2;
+                    resultD = d1 * d2;
+                    document.getElementById('common-den-info').classList.add('hidden');
+
+                } else if (operation === 'divide') {
+                    // Keep, Change, Flip
+                    resultN = n1 * d2;
+                    resultD = d1 * n2;
+                    document.getElementById('common-den-info').classList.add('hidden');
+
+                } else {
+                    throw new Error("Operasi tidak valid.");
+                }
+
+                // Simplify the final result
+                const commonDivisor = gcd(Math.abs(resultN), resultD);
+                const simplifiedN = resultN / commonDivisor;
+                const simplifiedD = resultD / commonDivisor;
+
+                let resultDisplay = `$$ \\frac{${n1}}{${d1}} ${document.getElementById('operation').options[document.getElementById('operation').selectedIndex].text.split(' ')[1]} \\frac{${n2}}{${d2}} = \\frac{${simplifiedN}}{${simplifiedD}} $$`;
+                
+                // Show mixed number if improper
+                if (simplifiedN >= simplifiedD && simplifiedD !== 0) {
+                    const whole = Math.floor(simplifiedN / simplifiedD);
+                    const remainder = simplifiedN % simplifiedD;
+                    if (remainder !== 0) {
+                        resultDisplay += ` <span class="text-xl font-medium">(atau ${whole} \\frac{${remainder}}{${simplifiedD}})</span>`;
+                    } else {
+                        resultDisplay = `$$ \\frac{${n1}}{${d1}} ${document.getElementById('operation').options[document.getElementById('operation').selectedIndex].text.split(' ')[1]} \\frac{${n2}}{${d2}} = ${whole} $$`;
+                    }
+                }
+                
+                document.getElementById('calculation-result').innerHTML = resultDisplay;
+
+                // --- 2. VISUALIZATION ---
+                let visualHtml = '';
+
+                if (operation === 'add' || operation === 'subtract') {
+                    // For addition/subtraction, show the fractions converted to the common denominator visually
+                    visualHtml += createFractionVisual(newN1, newD1, 'Pecahan 1 (Setelah Konversi)', 'bg-yellow-500');
+                    visualHtml += createFractionVisual(newN2, newD2, 'Pecahan 2 (Setelah Konversi)', 'bg-red-500');
+                    // Result visualization uses the simplified fraction's parts
+                    visualHtml += createFractionVisual(simplifiedN, simplifiedD, 'Hasil Akhir', 'bg-green-600');
+                } else {
+                    // For multiplication/division, show the original fractions
+                    visualHtml += createFractionVisual(n1, d1, 'Pecahan 1', 'bg-yellow-500');
+                    visualHtml += createFractionVisual(n2, d2, 'Pecahan 2', 'bg-red-500');
+                    // Result visualization
+                    visualHtml += createFractionVisual(simplifiedN, simplifiedD, 'Hasil Akhir', 'bg-green-600');
+                }
+
+                document.getElementById('visualization-area').innerHTML = visualHtml;
+
+                // --- 3. REASONING/STEPS ---
+                const stepsHtml = generateSteps(n1, d1, n2, d2, operation);
+                document.getElementById('reasoning-steps').innerHTML = stepsHtml;
+
+                // --- 4. RENDER MATHJAX ---
+                // Wait a moment for the DOM to update before rendering MathJax
+                setTimeout(() => {
+                    if (typeof MathJax !== 'undefined') {
+                        MathJax.tex2chtmlPromise().then(() => {
+                            // Rendering finished
+                        });
+                    }
+                }, 100);
+
+            } catch (error) {
+                console.error("Calculation Error:", error);
+                document.getElementById('calculation-result').innerHTML = `<span class="text-red-600">Terjadi kesalahan: ${error.message}</span>`;
+            }
+        }
+
+        /**
+         * Load MathJax for rendering LaTeX math formulas.
+         * The formulas are defined using $$...$$ for display math and $...$ for inline math.
+         */
+        function loadMathJax() {
+            const script = document.createElement('script');
+            script.type = 'text/javascript';
+            script.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js';
+            script.async = true;
+            document.head.appendChild(script);
+
+            // Configure MathJax to process all elements (including dynamic content)
+            window.MathJax = {
+                tex: {
+                    inlineMath: [['$', '$'], ['\\(', '\\)']],
+                    displayMath: [['$$', '$$'], ['\\[', '\\]']]
+                },
+                svg: {
+                    fontCache: 'global'
+                }
+            };
+        }
+
+        // Initialize MathJax on load
+        loadMathJax();
+        // Run initial calculation when the DOM is ready (to populate default values)
+        document.addEventListener('DOMContentLoaded', calculateAndVisualize);
+    </script>
+
+</body>
+</html>
